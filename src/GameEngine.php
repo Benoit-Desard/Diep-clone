@@ -34,6 +34,9 @@ final class Player
     public int $busyUntil = 0, $busyTicks = 0, $busyCool = 0;
     /** seconde classe fusionnée au niveau 100 (-1 : aucune) et palier de combat (1-3) */
     public int $cls2 = -1, $tier = 1;
+    /** statistiques de la partie en cours (enregistrées à la mort ou à la déconnexion) */
+    public int $kills = 0;
+    public float $born = 0.0;
 
     public function __construct(
         public readonly int $cid,
@@ -151,16 +154,21 @@ final class GameEngine
     private const ALPHA_RESPAWN = 30 * 45;
     private const SUPER_BONUS = 4;     // crans supplémentaires des 3 super-compétences
     private const BUSY_KEEP = 12;      // ticks d'immunité renouvelés à chaque ping de l'interface de choix
-    private const BUSY_MAX = 300;      // immunité continue maximale (10 s)
-    private const BUSY_COOL = 150;     // délai avant de pouvoir la réactiver (5 s)
-    private const TIER2_LEVEL = 15;    // niveau du premier palier d'évolution
+    private const BUSY_MAX = 600;      // immunité continue maximale (20 s) : le temps de lire l'arbre
+    private const BUSY_COOL = 300;     // délai avant de pouvoir la réactiver (10 s)
+    private const BUSY_FREEZES_MOVE = true;   // pendant l'immunité d'un overlay, le tank est immobilisé (le jeu est « en pause » pour lui)
+    private const TIER2_LEVEL = 15;    // niveau minimal d'une classe de 2e évolution (fusion)
+    /** Niveaux d'entrée des paliers de combat 2, 3 et 4 (le palier 1 commence au niveau 1). */
+    private const TIER_LEVELS = [2 => 15, 3 => 30, 4 => 45];
     /**
-     * Paliers de combat : 1 = débutants (niv. 1-14), 2 = 1re évolution (niv. 15-99), 3 = niveau 100 + fusion.
+     * Paliers de combat : 1 = niv. 1-14, 2 = niv. 15-29, 3 = niv. 30-44, 4 = niv. 45-100.
      * Table de compatibilité (qui se voit, se cible et se blesse) : chaque palier liste ceux avec lesquels il interagit.
-     * Elle est symétrique par construction (A voit B seulement si B voit A). Les polygones, Crashers, Alpha et
-     * tourelles de base (palier 0) interagissent avec tout le monde.
+     * Cloisonnement strict : chaque palier n'interagit qu'avec lui-même. Symétrique par construction.
+     * Les polygones, Crashers, Alpha et tourelles de base (palier 0) interagissent avec tout le monde.
      */
-    private const TIER_LINK = [1 => [1], 2 => [2, 3], 3 => [2, 3]];
+    private const TIER_LINK = [1 => [1], 2 => [2], 3 => [3], 4 => [4]];
+    /** Mode Équipes : vrai = on voit ses coéquipiers même d'un autre palier (faux = cloisonnement total). */
+    private const ALLIES_ALWAYS_VISIBLE = false;
     private const CLASH_K = 0.15;      // durabilité perdue par une balle = dégâts de la balle adverse x CLASH_K
 
     /** hp, rayon, xp, dégâts de contact/tick, résistance infligée aux balles, population cible */
@@ -217,7 +225,11 @@ final class GameEngine
     private float $t0;
     private float $lastTime;
 
-    public function __construct(string $mode = 'ffa')
+    /**
+     * @param ?\Closure $onGameOver appelée à la fin de chaque partie avec un tableau (pseudo, score, niveau, classe,
+     *        durée...). Elle doit être instantanée (ajout dans une file) : la persistance se fait hors de la boucle.
+     */
+    public function __construct(string $mode = 'ffa', private ?\Closure $onGameOver = null)
     {
         $this->teams = $mode === 'teams';
         $this->cols = (int) ceil(self::WORLD / self::CELL);
@@ -264,6 +276,7 @@ final class GameEngine
 
         $p = new Player($cid, $name, $conn);
         $p->id = $this->nextId++;
+        $p->born = microtime(true);
         $p->team = $this->teams ? ($prev !== null ? $prev->team : $this->smallerTeam()) : 0;
         [$p->x, $p->y] = $this->spawnPos($p->team);
         $p->shield = self::SHIELD_TICKS;
@@ -284,6 +297,9 @@ final class GameEngine
     {
         $p = $this->players[$cid] ?? null;
         if ($p !== null) {
+            if ($p->alive) {
+                $this->gameOver($p, 'quit', '');     // déconnexion en pleine partie : le score n'est pas perdu
+            }
             $this->removeDronesOf($p->id);
             unset($this->byId[$p->id], $this->players[$cid]);
         }
@@ -346,15 +362,24 @@ final class GameEngine
         $this->recalc($p);
     }
 
-    /** Ping de l'interface de choix (arbre, compétences) : immunité tant qu'il y a quelque chose à choisir. */
-    public function busy(int $cid): void
+    /**
+     * Ping d'un overlay plein écran de choix, à renvoyer tant qu'il est ouvert (le client le fait 5 fois/s).
+     * $overlay 't' : arbre d'évolution (choix de classe, ou proposition de fusion au niveau 100)
+     *          's' : panneau de spécialisation finale (3 super-compétences)
+     * L'immunité (aucun dégât subi ni infligé, aucun tir, tank immobilisé) n'existe QUE dans ces cas, et seulement
+     * si le choix correspondant est réellement en attente. Répartir ses points de compétences n'en donne aucune.
+     */
+    public function busy(int $cid, string $overlay = 't'): void
     {
         $p = $this->players[$cid] ?? null;
         if ($p === null || !$p->alive) {
             return;
         }
-        if ($p->points < 1 && !$this->choices($p) && !$this->canPickSupers($p) && !$this->canFuse($p)) {
-            return; // rien à choisir : pas d'immunité gratuite
+        $pending = $overlay === 's'
+            ? $this->canPickSupers($p)
+            : ($this->choices($p) !== [] || $this->canFuse($p));
+        if (!$pending) {
+            return;
         }
         $p->busyUntil = $this->tickNo + self::BUSY_KEEP;
     }
@@ -413,7 +438,13 @@ final class GameEngine
 
     private function refreshTier(Player $p): void
     {
-        $p->tier = ($p->level >= self::MAX_LEVEL && $p->cls2 >= 0) ? 3 : ($p->level >= self::TIER2_LEVEL ? 2 : 1);
+        $t = 1;
+        foreach (self::TIER_LEVELS as $tier => $from) {
+            if ($p->level >= $from) {
+                $t = $tier;
+            }
+        }
+        $p->tier = $t;
     }
 
     /** Deux paliers peuvent-ils interagir ? (0 = entité neutre : polygones, tourelles de base) */
@@ -422,10 +453,11 @@ final class GameEngine
         return $a === 0 || $b === 0 || $this->link[$a][$b];
     }
 
-    /** Visibilité : on voit les paliers compatibles, et toujours ses coéquipiers (qui ne peuvent pas se blesser). */
+    /** Visibilité : seulement les paliers compatibles (et, si ALLIES_ALWAYS_VISIBLE, les coéquipiers). */
     private function sees(Player $viewer, int $tier, int $team): bool
     {
-        return $this->linked($viewer->tier, $tier) || ($viewer->team !== 0 && $team === $viewer->team);
+        return $this->linked($viewer->tier, $tier)
+            || (self::ALLIES_ALWAYS_VISIBLE && $viewer->team !== 0 && $team === $viewer->team);
     }
 
     /** Disponible une seule fois, dès qu'on possède une classe finale (palier 4, niveau 45). */
@@ -485,7 +517,7 @@ final class GameEngine
             $cls = $this->effCls($p);
             $this->refreshTier($p);
 
-            // Phase de choix : immunité + aucune attaque, limitée (10 s max puis 5 s de recharge) contre les abus
+            // Overlay de choix ouvert : immunité + aucune attaque + tank immobilisé, limitée (20 s max puis 10 s de recharge)
             $want = $this->tickNo < $p->busyUntil && $p->busyCool <= 0;
             if ($want && ++$p->busyTicks > self::BUSY_MAX) {
                 $want = false;
@@ -507,8 +539,9 @@ final class GameEngine
             $p->spinA += $cls['tsp'] * $dt;
 
             // Déplacement avec inertie
-            $ax = (($p->keys & 8) ? 1 : 0) - (($p->keys & 4) ? 1 : 0);
-            $ay = (($p->keys & 2) ? 1 : 0) - (($p->keys & 1) ? 1 : 0);
+            $keys = $want && self::BUSY_FREEZES_MOVE ? 0 : $p->keys;
+            $ax = (($keys & 8) ? 1 : 0) - (($keys & 4) ? 1 : 0);
+            $ay = (($keys & 2) ? 1 : 0) - (($keys & 1) ? 1 : 0);
             if ($ax !== 0 && $ay !== 0) {
                 $ax *= M_SQRT1_2;
                 $ay *= M_SQRT1_2;
@@ -1516,7 +1549,9 @@ final class GameEngine
         $k = $this->byId[$v->lastAttacker] ?? null;
         if ($k !== null && $k->alive) {
             $this->addXp($k, intdiv($v->xp, 2) + 30);
+            $k->kills++;
         }
+        $this->gameOver($v, 'death', $k?->name ?? '');
         $v->conn->send(json_encode(
             ['t' => 'd', 'k' => $k?->name ?? '', 's' => $v->xp, 'l' => $v->level],
             JSON_UNESCAPED_UNICODE
@@ -1884,6 +1919,24 @@ final class GameEngine
             }
         }
         return ['top' => $top, 'teams' => $teams];
+    }
+
+    /** Notifie la fin d'une partie. Une erreur du listener ne doit jamais interrompre la boucle de jeu. */
+    private function gameOver(Player $p, string $reason, string $killer): void
+    {
+        if ($this->onGameOver === null) {
+            return;
+        }
+        try {
+            ($this->onGameOver)([
+                'name' => $p->name, 'score' => $p->xp, 'level' => $p->level,
+                'class_id' => $p->cls, 'class2_id' => $p->cls2, 'class_name' => $this->effCls($p)['n'],
+                'duration' => (int) round(microtime(true) - $p->born), 'kills' => $p->kills,
+                'mode' => $this->teams ? 'teams' : 'ffa', 'reason' => $reason, 'killed_by' => $killer, 'at' => time(),
+            ]);
+        } catch (\Throwable $e) {
+            fwrite(STDERR, '[score] ' . $e->getMessage() . "\n");
+        }
     }
 
     /** Évènement visuel (explosion, étincelles) visible seulement des paliers compatibles avec $tier. */

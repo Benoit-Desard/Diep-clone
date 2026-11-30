@@ -16,9 +16,10 @@ use Ratchet\MessageComponentInterface;
  *   {"t":"s","i":3}   améliorer la compétence n°i (0-7)
  *   {"t":"c","c":12}  choisir la classe d'id c
  *   {"t":"z"}         activer/désactiver la rotation automatique
- *   {"t":"p"}         ping « je choisis une amélioration » (immunité, pas de tir) à renvoyer tant que l'interface est ouverte
+ *   {"t":"p","k":"t"}  ping « overlay de choix ouvert » (k : t = arbre/fusion, s = super-compétences) à renvoyer tant qu'il est ouvert
  *   {"t":"x","s":[0,3,6]}  spécialisation finale : 3 compétences à +4 crans
  *   {"t":"f","c":2}   seconde évolution (niveau 100) : fusionne la classe c avec la sienne
+ *   {"t":"hs","n":"pseudo"}  classement historique (+ record du pseudo) ; répond {t:'hs', top:[[pseudo,score,niveau,classe,date]], pb:{...}}
  */
 final class GameServer implements MessageComponentInterface
 {
@@ -27,10 +28,12 @@ final class GameServer implements MessageComponentInterface
     private \SplObjectStorage $ids;
     /** @var array<int,string> cid => mode de la salle */
     private array $room = [];
+    /** @var array<int,float> dernier classement demandé par connexion (limite : 1 requête / seconde) */
+    private array $lastHs = [];
     private int $next = 0;
 
     /** @param array<string,GameEngine> $engines */
-    public function __construct(array $engines)
+    public function __construct(array $engines, private ?ScoreService $scores = null)
     {
         $this->engines = $engines;
         $this->ids = new \SplObjectStorage();
@@ -52,6 +55,16 @@ final class GameServer implements MessageComponentInterface
         }
         $cid = $this->ids[$from];
 
+        if (($d['t'] ?? '') === 'hs') {          // classement historique : servi depuis le cache mémoire
+            $now = microtime(true);
+            if ($now - ($this->lastHs[$cid] ?? 0.0) >= 1.0) {
+                $this->lastHs[$cid] = $now;
+                $name = is_string($d['n'] ?? null) ? mb_substr(trim($d['n']), 0, 15) : null;
+                $from->send($this->scores?->payload($name) ?? '{"t":"hs","top":[],"off":1}');
+            }
+            return;
+        }
+
         if (($d['t'] ?? '') === 'j') {
             $mode = ($d['m'] ?? 'ffa') === 'teams' ? 'teams' : 'ffa';
             if (isset($this->room[$cid]) && $this->room[$cid] !== $mode) {
@@ -71,7 +84,7 @@ final class GameServer implements MessageComponentInterface
             case 's': $engine->upgrade($cid, (int) ($d['i'] ?? -1)); break;
             case 'c': $engine->evolve($cid, (int) ($d['c'] ?? -1)); break;
             case 'z': $engine->toggleSpin($cid); break;
-            case 'p': $engine->busy($cid); break;
+            case 'p': $engine->busy($cid, is_string($d['k'] ?? null) ? $d['k'] : 't'); break;
             case 'f': $engine->fuse($cid, (int) ($d['c'] ?? -1)); break;
             case 'x': $engine->setSupers($cid, is_array($d['s'] ?? null) ? $d['s'] : []); break;
         }
@@ -81,11 +94,12 @@ final class GameServer implements MessageComponentInterface
     {
         if (isset($this->ids[$conn])) {
             $cid = $this->ids[$conn];
+            unset($this->lastHs[$cid]);
             if (isset($this->room[$cid])) {
                 $this->engines[$this->room[$cid]]->leave($cid);
                 unset($this->room[$cid]);
             }
-            $this->ids->detach($conn);
+            unset($this->ids[$conn]);
         }
     }
 

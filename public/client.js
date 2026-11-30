@@ -22,7 +22,7 @@
     6: { sides: 3, k: 1.15, fill: '#f177dd', stroke: '#b85aa5' },  // Crasher
   };
   const SHAPE_R = { 2: 24, 3: 26, 4: 44, 5: 135, 6: 16 };   // rayons des polygones (non envoyés par le serveur)
-  const TIER_NAMES = { 1: 'Débutants', 2: 'Évolués', 3: 'Maîtres' };
+  const TIER_NAMES = { 1: 'Débutants (niv. 1-14)', 2: 'Évolués (niv. 15-29)', 3: 'Confirmés (niv. 30-44)', 4: 'Élite (niv. 45+)' };
   const STAT_NAMES = ['Régénération', 'PV max', 'Dégâts corporels', 'Vitesse des balles',
     'Pénétration', 'Dégâts des balles', 'Rechargement', 'Vitesse de déplacement'];
   const STAT_COLORS = ['#e5ad8e', '#e664e6', '#9a6df0', '#6d9bf0', '#f0e65f', '#f06d6d', '#8fe05c', '#5fe0e0'];
@@ -66,7 +66,6 @@
   const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
   let mouseDown = false, rmbDown = false, spaceDown = false, shiftDown = false;
   let lastSig = '', lastSent = 0, toastTimer = 0;
-  let overSkills = false, choiceUntil = 0;   // interaction avec le panneau de compétences (immunité côté serveur)
 
   // ==================================================================== audio procédural (Web Audio)
   const Sfx = (() => {
@@ -181,7 +180,7 @@
 
   function connect() {
     ws = new WebSocket(`ws://${location.hostname || 'localhost'}:${WS_PORT}`);
-    ws.onopen = () => { statusEl.textContent = 'Connecté au serveur'; playBtn.disabled = false; };
+    ws.onopen = () => { statusEl.textContent = 'Connecté au serveur'; playBtn.disabled = false; requestHs(); };
     ws.onclose = () => {
       playing = false;
       playBtn.disabled = true;
@@ -199,6 +198,7 @@
       if (m.t === 'sp') onSpawn(m);
       else if (m.t === 'u') onUpdate(m);
       else if (m.t === 'd') onDeath(m);
+      else if (m.t === 'hs') renderHs(m);
     };
   }
 
@@ -232,6 +232,8 @@
     menuInfo.textContent = `Détruit par ${m.k || 'un polygone'} · niveau ${m.l} · score ${m.s}`;
     playBtn.textContent = 'Rejouer';
     menu.classList.remove('hidden');
+    requestHs();
+    setTimeout(requestHs, 2600);      // le serveur enregistre les parties par lots (toutes les 2 s)
   }
 
   function onUpdate(m) {
@@ -287,6 +289,7 @@
       if (me.c !== pm.c || me.c2 !== pm.c2) { Sfx.evolve(); toast(`Évolution : ${clsOf(me.c, me.c2).n}`); closeTree(); }
       if (me.fu && !pm.fu) { toast('Niveau 100 ! Choisis une seconde classe à fusionner'); openTree(); Sfx.evolve(); }
       if (me.tr !== pm.tr) toast(`Palier ${me.tr} · ${TIER_NAMES[me.tr]} : tu affrontes désormais d'autres joueurs`);
+      if (pm.bz && !me.bz && overlayOpen()) { closeTree(); closeSuper(); toast('Temps de choix écoulé : immunité terminée'); }
       if (me.cc.length && !pm.cc.length) { toast('Évolution disponible ! Choisis ta classe'); openTree(); Sfx.evolve(); }
       if (me.ss && !pm.ss) { toast('Spécialisation finale disponible !'); openSuper(); Sfx.evolve(); }
     }
@@ -336,7 +339,7 @@
     else if (e.code === 'KeyC') { send({ t: 'z' }); toast('Rotation automatique'); }
     else {
       const d = /^(?:Digit|Numpad)([1-8])$/.exec(e.code);
-      if (d) { send({ t: 's', i: Number(d[1]) - 1 }); noteChoice(); }
+      if (d) send({ t: 's', i: Number(d[1]) - 1 });
     }
   });
   addEventListener('keyup', (e) => {
@@ -374,6 +377,29 @@
       lastSent = now;
     }
   }, 1000 / 30);
+
+  // ==================================================================== classement historique (SQLite côté serveur)
+  const hsList = $('hsList'), hsMine = $('hsMine');
+  const requestHs = () => send({ t: 'hs', n: nameInput.value.trim() });
+  function renderHs(m) {
+    hsList.textContent = '';
+    const mine = nameInput.value.trim().toLowerCase();
+    if (!m.top.length) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = m.off ? 'Sauvegarde des scores désactivée sur ce serveur' : 'Aucun score pour le moment';
+      hsList.appendChild(li);
+    }
+    for (const [name, score, level, cls, at] of m.top) {
+      const li = document.createElement('li');
+      li.textContent = `${name} — ${score} · niv. ${level} · ${cls}`;
+      li.title = new Date(at * 1000).toLocaleDateString('fr-FR');
+      if (mine && name.toLowerCase() === mine) li.className = 'me';
+      hsList.appendChild(li);
+    }
+    hsMine.textContent = m.pb ? `Ton record : ${m.pb.score} (niv. ${m.pb.level}, ${m.pb.class}) · ${m.pb.games} partie(s)` : '';
+  }
+  setInterval(() => { if (!playing && ws && ws.readyState === WebSocket.OPEN) requestHs(); }, 5000);
 
   // ==================================================================== menu
   function play() {
@@ -416,7 +442,7 @@
     key.className = 'key';
     key.textContent = String(i + 1);
     row.append(lbl, pips, key);
-    row.addEventListener('click', () => { send({ t: 's', i }); noteChoice(); });
+    row.addEventListener('click', () => send({ t: 's', i }));
     skillsEl.appendChild(row);
     skillRows.push({ row, pips: pipEls, lbl });
   });
@@ -478,15 +504,17 @@
     toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
   }
 
-  // ==================================================================== phase de choix (immunité côté serveur)
-  const noteChoice = () => { if (meState && meState.pt > 0) choiceUntil = performance.now() + 1200; };
-  /** vrai tant que le joueur gère ses améliorations : arbre / spécialisation ouverts, panneau survolé, achat récent */
-  const uiBusy = () => playing && (!treeEl.classList.contains('hidden') || !superPanel.classList.contains('hidden')
-    || (overSkills && !!meState && meState.pt > 0) || performance.now() < choiceUntil);
-  $('skillsWrap').addEventListener('mouseenter', () => { overSkills = true; });
-  $('skillsWrap').addEventListener('mouseleave', () => { overSkills = false; });
-  // Ping 5x/s : le serveur accorde l'immunité (0,4 s renouvelée) tant que quelque chose reste à choisir
-  setInterval(() => { if (uiBusy()) send({ t: 'p' }); }, 200);
+  // ==================================================================== overlays de choix (immunité côté serveur)
+  /** Overlays plein écran qui « bloquent le jeu » : arbre (choix de classe / fusion) et super-compétences. */
+  const overlayOpen = () => !treeEl.classList.contains('hidden') || !superPanel.classList.contains('hidden');
+  const uiBusy = () => playing && overlayOpen();
+  // Ping 5x/s par overlay ouvert : le serveur accorde l'immunité (0,4 s renouvelée) si le choix est réellement en attente.
+  // Le panneau de compétences (touches 1-8, clic) n'en donne AUCUNE : on reste vulnérable en répartissant ses points.
+  setInterval(() => {
+    if (!playing) return;
+    if (!treeEl.classList.contains('hidden')) send({ t: 'p', k: 't' });
+    if (!superPanel.classList.contains('hidden')) send({ t: 'p', k: 's' });
+  }, 200);
 
   // ==================================================================== spécialisation finale (3 super-compétences)
   const superSel = new Set();

@@ -1,0 +1,5 @@
+/vendor/
+# Base de scores locale (ne jamais la placer dans public/)
+database.db
+database.db-wal
+database.db-shm
