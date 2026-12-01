@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diep.LAN</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="leaderboard">
+      <h3>Classement</h3>
+      <div id="teamScore" class="hidden"><span id="tsBlue"></span><span id="tsRed"></span></div>
+      <ol id="lbList"></ol>
+    </div>
+    <div id="skillsWrap">
+      <div id="skillPts"></div>
+      <div id="skills"></div>
+    </div>
+    <canvas id="minimap" width="150" height="150"></canvas>
+    <div id="bottom">
+      <div id="levelInfo"></div>
+      <div id="xpBar"><div id="xpFill"></div></div>
+      <div id="scoreText"></div>
+    </div>
+    <button id="evoBtn" class="hidden" type="button">Évolution disponible · T</button>
+    <button id="superBtn" class="hidden" type="button">Spécialisation finale · Y</button>
+    <div id="toast" class="hidden"></div>
+    <div id="netInfo"></div>
+    <div id="keysHint">T arbre · C rotation auto · M son · clic droit / Maj : drones, pièges, zoom</div>
+  </div>
+
+  <div id="tree" class="hidden">
+    <div class="treePanel">
+      <button id="treeClose" type="button" aria-label="Fermer">✕</button>
+      <h2>Arbre d'évolution</h2>
+      <div id="treeMsg" class="hidden"></div>
+      <canvas id="treeCanvas" width="760" height="760"></canvas>
+      <div id="treeTip" class="hidden"></div>
+    </div>
+  </div>
+
+  <div id="superPanel" class="hidden">
+    <div class="treePanel superBox">
+      <button id="superClose" type="button" aria-label="Fermer">✕</button>
+      <h2>Spécialisation finale</h2>
+      <p>Choisis <b>3 compétences</b> : leur maximum augmente de <b>4 crans</b>. Choix définitif.</p>
+      <div id="superGrid"></div>
+      <div id="superCount"></div>
+      <button id="superOk" type="button" disabled>Valider</button>
+    </div>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>DIEP<span>.LAN</span></h1>
+      <p id="menuInfo"></p>
+      <input id="nameInput" type="text" maxlength="15" placeholder="Ton pseudo" autocomplete="off" spellcheck="false" autofocus>
+      <div id="modeSel">
+        <button type="button" class="mode on" data-mode="ffa">Chacun pour soi</button>
+        <button type="button" class="mode" data-mode="teams">Équipes (Bleu vs Rouge)</button>
+      </div>
+      <button id="playBtn" type="button" disabled>Jouer</button>
+      <p id="status">Connexion au serveur…</p>
+      <div id="hsBox">
+        <h3>🏆 Meilleurs scores</h3>
+        <div id="hsMine"></div>
+        <ol id="hsList"></ol>
+      </div>
+      <p class="hint">ZQSD / WASD / flèches · souris pour viser · clic gauche ou espace : tirer · clic droit ou Maj : action spéciale · 1-8 : compétences</p>
+    </div>
+  </div>
+
+  <script src="client.js"></script>
+</body>
+</html>
