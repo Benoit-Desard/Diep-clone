@@ -648,10 +648,11 @@ c(
   { rl: 1.1, rc: 60 }
 );
 {
-  const spread = [b({ l: 1.8, w: 0.7, dm: 0.6 })];
-  for (let i = 1; i <= 5; i++) {
+  const spread = [];
+  for (let i = 5; i >= 1; i--) {
     spread.push(b({ l: 1.5, w: 0.34, a: -0.17 * i, dm: 0.25, pn: 1.4 }), b({ l: 1.5, w: 0.34, a: 0.17 * i, dm: 0.25, pn: 1.4 }));
   }
+  spread.push(b({ l: 1.8, w: 0.7, dm: 0.6 }));
   c(20, "Spread Shot", "Onze canons tirant en m\xEAme temps : \xE9norme \xE9ventail.", 45, [5], spread, { rl: 1.6, rc: 8 });
 }
 c(21, "Octo Tank", "Huit canons : 360\xB0 de balles (touche C : rotation auto).", 45, [6], ring(8, { w: 0.6, dm: 0.55 }, 0, true), { rl: 1.2 });
@@ -753,7 +754,7 @@ c(
   "Fabrique jusqu'\xE0 6 mini-tanks qui suivent le curseur.",
   45,
   [9],
-  [b({ k: "d", l: 1.45, w: 1.3, fl: 0.1, dk: 2 })],
+  [b({ k: "d", l: 1.45, w: 1.3, fl: 0.1, dk: 2, sh: "flare" })],
   { rl: 4, dc: 6, mv: 0.9 }
 );
 c(
@@ -771,7 +772,7 @@ c(
   "Cinq canons courts en cascade : quasi-laser de petites balles.",
   45,
   [10, 13],
-  [0, 1, 2, 3, 4].map((i) => b({ l: 1.3, w: 0.42, dm: 0.32, d: i * 0.2, sd: 0.03 })),
+  [0, 1, 2, 3, 4].map((i) => b({ l: 1.35 + 0.14 * i, w: 0.42, vw: 0.8 - 0.1 * i, dm: 0.32, d: i * 0.2, sd: 0.03 })),
   { rl: 1, fov: 1.3, rc: 8, pn: 1.2 }
 );
 c(
@@ -843,7 +844,7 @@ c(
   45,
   [12],
   [
-    b({ k: "m", l: 1.9, w: 1.25, dm: 2.4, pn: 2 }),
+    b({ k: "m", l: 1.9, w: 1.25, fl: 0.22, dm: 2.4, pn: 2 }),
     b({ l: 1.2, w: 0.34, a: P / 2, dm: 0.3, rl: 1.2, rc: 0.4 }),
     b({ l: 1.2, w: 0.34, a: -P / 2, dm: 0.3, rl: 1.2, rc: 0.4, d: 0.5 })
   ],
