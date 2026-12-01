@@ -7,7 +7,7 @@ export const $ = <T extends HTMLElement = HTMLElement>(id: string): T => documen
 export const G = {
   ws: null as WebSocket | null,
   myId: 0, myTeam: 0, world: WORLD as number, mode: 'ffa' as 'ffa' | 'teams', selMode: 'ffa' as 'ffa' | 'teams',
-  playing: false, autospin: false,
+  playing: false, autospin: false, autofire: false,
   bases: [] as number[][],
   me: null as MeView | null,
   names: new Map<number, { n: string; tm: number }>(),
