@@ -42,16 +42,20 @@ function polyStar(c: Ctx, n: number, outer: number, inner: number, rot: number, 
 function paintBarrel(c: Ctx, r: number, b: Barrel): void {
   c.save();
   c.rotate(b.a);
-  const hw = (b.w * r) / 2, L = b.l * r, off = b.o * r;
+  const L = (b.vl ?? b.l) * r, hw = ((b.vw ?? b.w) * r) / 2, o = b.o * r;
+  const sh = b.sh ?? (b.k === 't' ? 'trap' : b.k === 'd' ? 'spawn' : b.fl > 0 ? 'flare' : 'rect');
   c.fillStyle = GREY.fill; c.strokeStyle = GREY.stroke;
   c.beginPath();
-  if (b.k === 't') {                       // lanceur de pièges : base fine + bloc évasé
-    const s = L * 0.62, hw2 = hw * 1.5;
-    c.moveTo(0, off - hw); c.lineTo(s, off - hw); c.lineTo(s, off - hw2); c.lineTo(L, off - hw2);
-    c.lineTo(L, off + hw2); c.lineTo(s, off + hw2); c.lineTo(s, off + hw); c.lineTo(0, off + hw);
-  } else {
-    const hw2 = hw + b.fl * r;
-    c.moveTo(0, off - hw); c.lineTo(L, off - hw2); c.lineTo(L, off + hw2); c.lineTo(0, off + hw);
+  if (sh === 'trap') {            // tige fine + bloc qui s'évase vers la sortie
+    const s = L * 0.55, hw2 = hw * 1.5;
+    c.moveTo(0, o - hw); c.lineTo(s, o - hw); c.lineTo(L, o - hw2);
+    c.lineTo(L, o + hw2); c.lineTo(s, o + hw); c.lineTo(0, o + hw);
+  } else if (sh === 'spawn') {    // trapèze : étroit côté corps, large à la sortie des drones
+    c.moveTo(0, o - hw * 0.7); c.lineTo(L, o - hw * 1.2);
+    c.lineTo(L, o + hw * 1.2); c.lineTo(0, o + hw * 0.7);
+  } else {                        // rect (fl = 0) ou flare (Machine Gun, Skimmer...)
+    const hw2 = sh === 'flare' ? hw + b.fl * r : hw;
+    c.moveTo(0, o - hw); c.lineTo(L, o - hw2); c.lineTo(L, o + hw2); c.lineTo(0, o + hw);
   }
   c.closePath(); c.fill(); c.stroke();
   c.restore();

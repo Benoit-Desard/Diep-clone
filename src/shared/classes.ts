@@ -15,6 +15,8 @@ export interface Barrel {
   dm: number; sp: number; sz: number; sd: number; rl: number; rc: number; n: number; bh: number;
   tg: number; au: number; dk: number; lf: number; pn: number;
   ra: number; an: number; ro: number; rg: number;
+  sh?: 'rect' | 'flare' | 'spawn' | 'trap';   // forme (rendu seulement)
+  vl?: number; vw?: number; 
 }
 
 export interface ClassDef {
@@ -99,10 +101,11 @@ c(19, 'Penta Shot', 'Cinq canons à l\'avant : barrage de balles, fort recul.', 
    b({ l: 1.75, w: 0.5, a: -0.31, dm: 0.5, d: 0.33 }), b({ l: 1.75, w: 0.5, a: 0.31, dm: 0.5, d: 0.33 }), b({ l: 1.95, w: 0.5, dm: 0.5 })],
   { rl: 1.1, rc: 60 });
 {
-  const spread = [b({ l: 1.8, w: 0.7, dm: 0.6 })];
-  for (let i = 1; i <= 5; i++) {
+  const spread: Barrel[] = [];
+  for (let i = 5; i >= 1; i--) {
     spread.push(b({ l: 1.5, w: 0.34, a: -0.17 * i, dm: 0.25, pn: 1.4 }), b({ l: 1.5, w: 0.34, a: 0.17 * i, dm: 0.25, pn: 1.4 }));
   }
+  spread.push(b({ l: 1.8, w: 0.7, dm: 0.6 }));   // central en dernier = au-dessus
   c(20, 'Spread Shot', 'Onze canons tirant en même temps : énorme éventail.', 45, [5], spread, { rl: 1.6, rc: 8 });
 }
 c(21, 'Octo Tank', 'Huit canons : 360° de balles (touche C : rotation auto).', 45, [6], ring(8, { w: 0.6, dm: 0.55 }, 0, true), { rl: 1.2 });
@@ -130,12 +133,13 @@ c(30, 'Overtrapper', 'Lanceur de pièges + 4 drones (2 manuels, 2 auto).', 45, [
    b({ k: 'd', l: 1.2, w: 0.9, a: P - 0.5, au: 1 }), b({ k: 'd', l: 1.2, w: 0.9, a: P + 0.5, au: 1 })],
   { rl: 1, dc: 4, rc: 40 });
 c(31, 'Factory', "Fabrique jusqu'à 6 mini-tanks qui suivent le curseur.", 45, [9],
-  [b({ k: 'd', l: 1.45, w: 1.3, fl: 0.1, dk: 2 })], { rl: 4, dc: 6, mv: 0.9 });
+  [b({ k: 'd', l: 1.45, w: 1.3, fl: 0.1, dk: 2, sh: 'flare' })], { rl: 4, dc: 6, mv: 0.9 });
 c(32, 'Predator', 'Trois canons empilés. Clic droit : zoom vers le curseur.', 45, [10],
   [b({ l: 2.3, w: 0.95, fl: 0.1, dm: 0.85 }), b({ l: 2, w: 0.75, d: 0.1, dm: 0.85 }), b({ l: 1.7, w: 0.55, d: 0.2, dm: 0.85 })],
   { rl: 1.8, sp: 1.6, pn: 1.4, lf: 1.4, fov: 1.4, rc: 80, shk: 0.4, zm: 1 });
 c(33, 'Streamliner', 'Cinq canons courts en cascade : quasi-laser de petites balles.', 45, [10, 13],
-  [0, 1, 2, 3, 4].map((i) => b({ l: 1.3, w: 0.42, dm: 0.32, d: i * 0.2, sd: 0.03 })), { rl: 1, fov: 1.3, rc: 8, pn: 1.2 });
+  [0, 1, 2, 3, 4].map((i) => b({ l: 1.35 + 0.14 * i, w: 0.42, vw: 0.8 - 0.1 * i, dm: 0.32, d: i * 0.2, sd: 0.03 })),
+  { rl: 1, fov: 1.3, rc: 8, pn: 1.2 });
 c(34, 'Tri-Trapper', 'Trois lanceurs : pièges triplés, durée réduite.', 45, [11],
   [b({ k: 't', l: 1.4, w: 0.75, sp: 0.75, dm: 1.1, tg: 2 }), b({ k: 't', l: 1.4, w: 0.75, sp: 0.75, dm: 1.1, tg: 2, a: -0.7 }),
    b({ k: 't', l: 1.4, w: 0.75, sp: 0.75, dm: 1.1, tg: 2, a: 0.7 })], { rl: 1.4, lf: 0.6, rc: 30 });
@@ -152,7 +156,7 @@ c(38, 'Hybrid', 'Canon Destroyer + spawner arrière (2 drones auto).', 45, [12],
 c(39, 'Annihilator', 'Projectile encore plus gros et plus puissant.', 45, [12],
   [b({ l: 1.7, w: 1.75, dm: 5.5, sp: 0.8, pn: 3 })], { rl: 3.2, rc: 260, shk: 0.9 });
 c(40, 'Skimmer', 'Missile accélérant + deux petits canons latéraux.', 45, [12],
-  [b({ k: 'm', l: 1.9, w: 1.25, dm: 2.4, pn: 2 }), b({ l: 1.2, w: 0.34, a: P / 2, dm: 0.3, rl: 1.2, rc: 0.4 }),
+  [b({ k: 'm', l: 1.9, w: 1.25, fl: 0.22, dm: 2.4, pn: 2 }), b({ l: 1.2, w: 0.34, a: P / 2, dm: 0.3, rl: 1.2, rc: 0.4 }),
    b({ l: 1.2, w: 0.34, a: -P / 2, dm: 0.3, rl: 1.2, rc: 0.4, d: 0.5 })], { rl: 3, rc: 120, shk: 0.5 });
 c(41, 'Rocketeer', 'Missiles ultra-pénétrants qui accélèrent.', 45, [12],
   [b({ k: 'm', l: 1.9, w: 1, dm: 1.8, pn: 4, lf: 1.3 }), b({ k: 'n', l: 0.9, w: 0.45, a: P })], { rl: 2.6, rc: 120, shk: 0.4 });
