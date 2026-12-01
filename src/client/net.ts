@@ -57,7 +57,7 @@ export function connect(): void {
 
 function onSpawn(m: { id: number; w: number; md: 'ffa' | 'teams'; tm: number; bs: number[][] }): void {
   G.myId = m.id; G.world = m.w; G.mode = m.md; G.myTeam = m.tm; G.bases = m.bs || [];
-  G.names.clear(); G.me = null; G.autospin = false; G.scale = 0; G.playing = true;
+  G.names.clear(); G.me = null; G.autospin = false; G.autofire = false; G.scale = 0; G.playing = true;
   snaps.length = 0; clockOffset = null; knownBullets = new Set(); pool.clear();
   pred.ready = false; pred.pending.length = 0; pred.errX = pred.errY = 0;
   resetFx();
