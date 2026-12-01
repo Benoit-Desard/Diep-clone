@@ -30,6 +30,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'Escape') { closeTree(); closeSuper(); }
   else if (e.code === 'KeyM') toast(Sfx.toggle() ? 'Son coupé' : 'Son activé');
   else if (e.code === 'KeyC') { G.autospin = !G.autospin; send({ t: 'z' }); toast('Rotation automatique'); }
+  else if (e.code === 'KeyE') { G.autofire = !G.autofire; toast(G.autofire ? 'Tir automatique activé' : 'Tir automatique désactivé'); }
   else {
     const d = /^(?:Digit|Numpad)([1-8])$/.exec(e.code);
     if (d) send({ t: 's', i: Number(d[1]) - 1 });
@@ -66,6 +67,6 @@ export function readInput(): Omit<InputMsg, 'seq'> {
   const dx = G.mouse.x - G.W / 2, dy = G.mouse.y - G.H / 2;
   return {
     keys, angle: Math.atan2(dy, dx), dist: Math.hypot(dx, dy) / (G.scale || 1),
-    fire: btn.left || btn.space, rmb: btn.right || btn.shift,
+    fire: btn.left || btn.space || G.autofire, rmb: btn.right || btn.shift,
   };
 }
