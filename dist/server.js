@@ -503,7 +503,7 @@ c(
   "Rafales dispers\xE9es par un canon \xE9vas\xE9.",
   15,
   [0],
-  [b({ l: 1.7, w: 0.62, fl: 0.22, sd: 0.15 })],
+  [b({ l: 2, w: 1.1, fl: 0.13, sd: 0.15 })],
   { rl: 0.5, dm: 0.75, sp: 0.95, pn: 0.8, rc: 18 }
 );
 c(
@@ -512,7 +512,7 @@ c(
   "Canon avant et canon arri\xE8re : recul quasi nul.",
   15,
   [0],
-  [b({ w: 0.8, dm: 0.85 }), b({ w: 0.8, dm: 0.85, a: P, d: 0.5 })]
+  [b({ l: 1.95, w: 0.8, dm: 0.85 }), b({ w: 0.8, dm: 0.85, a: P, d: 0.5 })]
 );
 c(
   5,
@@ -522,7 +522,7 @@ c(
   [1],
   [b({ l: 1.75, w: 0.56, a: -0.5, dm: 0.55, d: 0.5 }), b({ l: 1.75, w: 0.56, a: 0.5, dm: 0.55, d: 0.5 }), b({ l: 1.95, w: 0.56, dm: 0.55 })]
 );
-c(6, "Quad Tank", "Quatre canons en croix, recul annul\xE9.", 30, [1, 4], ring(4, { w: 0.74, dm: 0.6 }), { rl: 1.1 });
+c(6, "Quad Tank", "Quatre canons en croix, recul annul\xE9.", 30, [1, 4], ring(4, { l: 1.95, w: 0.84, dm: 0.6 }), { rl: 1.1 });
 c(7, "Twin Flank", "Twin \xE0 l'avant et \xE0 l'arri\xE8re.", 30, [1, 4], [...twin(0), ...twin(P, { d: 0.25 })]);
 c(
   8,
@@ -539,7 +539,7 @@ c(
   "Deux spawners de drones (8 max) : clic gauche = attaquer, clic droit = fuir.",
   30,
   [2],
-  [b({ k: "d", l: 1.3, w: 1, fl: 0.12, a: P / 2 }), b({ k: "d", l: 1.3, w: 1, fl: 0.12, a: -P / 2 })],
+  [b({ k: "d", l: 1.42, w: 1.15, fl: 0.12, a: P / 2 }), b({ k: "d", l: 1.3, w: 1, fl: 0.12, a: -P / 2 })],
   { rl: 2, dc: 8, mv: 0.92, fov: 1.1 }
 );
 c(
@@ -548,7 +548,7 @@ c(
   "Canon \xE0 double charge : rafale de deux balles.",
   30,
   [2],
-  [b({ l: 2.2, w: 0.9, fl: 0.1, dm: 0.9 }), b({ l: 1.9, w: 0.62, d: 0.12, dm: 0.9 })],
+  [b({ l: 1.85, w: 1.05, dm: 0.9 }), b({ l: 2.25, w: 0.65, d: 0.12, dm: 0.9 })],
   { rl: 1.6, sp: 1.5, pn: 1.3, lf: 1.4, fov: 1.3, rc: 70, shk: 0.3 }
 );
 c(
@@ -566,7 +566,7 @@ c(
   "Un \xE9norme projectile lent, au recul violent.",
   30,
   [3],
-  [b({ l: 1.8, w: 1.35, dm: 4.5, sp: 0.8, pn: 2.5 })],
+  [b({ l: 2, w: 1.4, dm: 4.5, sp: 0.8, pn: 2.5 })],
   { rl: 3.2, rc: 200, shk: 0.7 }
 );
 c(
@@ -694,7 +694,7 @@ c(
   "Le plus grand champ de vision du jeu.",
   45,
   [8],
-  [b({ l: 3, w: 0.8 })],
+  [b({ l: 2.45, w: 0.78 })],
   { rl: 2.2, dm: 2, sp: 2, pn: 2, lf: 1.9, fov: 1.95, rc: 150, shk: 0.6, mv: 0.9 }
 );
 c(
@@ -712,7 +712,7 @@ c(
   "Quatre spawners : cadence de drones doubl\xE9e (8 max).",
   45,
   [9],
-  ring(4, { k: "d", l: 1.3, w: 1, fl: 0.12 }),
+  ring(4, { k: "d", l: 1.5, w: 1.15, fl: 0.12 }),
   { rl: 1, dc: 8, mv: 0.9, fov: 1.15 }
 );
 c(
@@ -722,7 +722,7 @@ c(
   45,
   [9],
   [b({ k: "n", l: 1, w: 1.15, a: P / 2 }), b({ k: "n", l: 1, w: 1.15, a: -P / 2 })],
-  { nec: 1, dc: 22, dcs: 2, mv: 0.95 }
+  { nec: 1, dc: 22, dcs: 2, mv: 0.95, body: 4 }
 );
 c(
   29,
@@ -755,7 +755,7 @@ c(
   45,
   [9],
   [b({ k: "d", l: 1.45, w: 1.3, fl: 0.1, dk: 2, sh: "flare" })],
-  { rl: 4, dc: 6, mv: 0.9 }
+  { rl: 4, dc: 6, mv: 0.9, body: 4 }
 );
 c(
   32,
@@ -763,7 +763,7 @@ c(
   "Trois canons empil\xE9s. Clic droit : zoom vers le curseur.",
   45,
   [10],
-  [b({ l: 2.3, w: 0.95, fl: 0.1, dm: 0.85 }), b({ l: 2, w: 0.75, d: 0.1, dm: 0.85 }), b({ l: 1.7, w: 0.55, d: 0.2, dm: 0.85 })],
+  [b({ l: 1.66, w: 1.4, dm: 0.85 }), b({ l: 1.9, w: 1.05, d: 0.1, dm: 0.85 }), b({ l: 2.25, w: 0.7, d: 0.2, dm: 0.85 })],
   { rl: 1.8, sp: 1.6, pn: 1.4, lf: 1.4, fov: 1.4, rc: 80, shk: 0.4, zm: 1 }
 );
 c(
@@ -807,7 +807,7 @@ c(
   "Lanceur g\xE9ant : m\xE9ga-pi\xE8ges tr\xE8s r\xE9sistants.",
   45,
   [11],
-  [b({ k: "t", l: 1.5, w: 1.35, sz: 1.5, sp: 0.75, dm: 2, pn: 2, tg: 2 })],
+  [b({ k: "t", l: 1.9, w: 1.35, sz: 1.5, sp: 0.75, dm: 2, pn: 2, tg: 2 })],
   { rl: 2.4, lf: 0.7, rc: 60 }
 );
 c(
@@ -825,7 +825,7 @@ c(
   "Canon Destroyer + spawner arri\xE8re (2 drones auto).",
   45,
   [12],
-  [b({ l: 1.8, w: 1.35, dm: 4.5, sp: 0.8, pn: 2.5, rl: 1 }), b({ k: "d", l: 1.2, w: 0.9, a: P, au: 1, rl: 1 })],
+  [b({ l: 2, w: 1.35, dm: 4.5, sp: 0.8, pn: 2.5, rl: 1 }), b({ k: "d", l: 1.2, w: 0.9, a: P, au: 1, rl: 1 })],
   { rl: 3.2, rc: 170, dc: 2, shk: 0.6 }
 );
 c(
@@ -834,7 +834,7 @@ c(
   "Projectile encore plus gros et plus puissant.",
   45,
   [12],
-  [b({ l: 1.7, w: 1.75, dm: 5.5, sp: 0.8, pn: 3 })],
+  [b({ l: 2, w: 1.95, dm: 5.5, sp: 0.8, pn: 3 })],
   { rl: 3.2, rc: 260, shk: 0.9 }
 );
 c(

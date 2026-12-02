@@ -60,26 +60,26 @@ c(0, 'Tank', 'Le tank de départ : polyvalent.', 1, [], [b()]);
 c(1, 'Twin', 'Deux canons alternés : cadence doublée, dégâts réduits.', 15, [0], twin(0), { rc: 30 });
 c(2, 'Sniper', 'Champ de vision élargi, balles rapides, tir plus lent.', 15, [0], [b({ l: 2.35, w: 0.72 })],
   { rl: 1.5, dm: 1.25, sp: 1.5, pn: 1.3, lf: 1.5, fov: 1.4, rc: 80, shk: 0.3 });
-c(3, 'Machine Gun', 'Rafales dispersées par un canon évasé.', 15, [0], [b({ l: 1.7, w: 0.62, fl: 0.22, sd: 0.15 })],
+c(3, 'Machine Gun', 'Rafales dispersées par un canon évasé.', 15, [0], [b({ l: 2.0, w: 1.1, fl: 0.13, sd: 0.15 })],
   { rl: 0.5, dm: 0.75, sp: 0.95, pn: 0.8, rc: 18 });
 c(4, 'Flank Guard', 'Canon avant et canon arrière : recul quasi nul.', 15, [0],
-  [b({ w: 0.8, dm: 0.85 }), b({ w: 0.8, dm: 0.85, a: P, d: 0.5 })]);
+  [b({l:1.95, w: 0.8, dm: 0.85 }), b({ w: 0.8, dm: 0.85, a: P, d: 0.5 })]);
 // ---- Palier 3 (niveau 30)
 c(5, 'Triple Shot', 'Trois canons en éventail : couvre une large zone.', 30, [1],
   [b({ l: 1.75, w: 0.56, a: -0.5, dm: 0.55, d: 0.5 }), b({ l: 1.75, w: 0.56, a: 0.5, dm: 0.55, d: 0.5 }), b({ l: 1.95, w: 0.56, dm: 0.55 })]);
-c(6, 'Quad Tank', 'Quatre canons en croix, recul annulé.', 30, [1, 4], ring(4, { w: 0.74, dm: 0.6 }), { rl: 1.1 });
+c(6, 'Quad Tank', 'Quatre canons en croix, recul annulé.', 30, [1, 4], ring(4, {l: 1.95, w: 0.84, dm: 0.6 }), { rl: 1.1 });
 c(7, 'Twin Flank', "Twin à l'avant et à l'arrière.", 30, [1, 4], [...twin(0), ...twin(P, { d: 0.25 })]);
 c(8, 'Assassin', 'Vision et portée encore accrues, tir très lent.', 30, [2], [b({ l: 2.6, w: 0.74 })],
   { rl: 2, dm: 1.5, sp: 1.7, pn: 1.6, lf: 1.6, fov: 1.65, rc: 110, shk: 0.45 });
 c(9, 'Overseer', 'Deux spawners de drones (8 max) : clic gauche = attaquer, clic droit = fuir.', 30, [2],
-  [b({ k: 'd', l: 1.3, w: 1, fl: 0.12, a: P / 2 }), b({ k: 'd', l: 1.3, w: 1, fl: 0.12, a: -P / 2 })], { rl: 2, dc: 8, mv: 0.92, fov: 1.1 });
+  [b({ k: 'd', l: 1.42, w: 1.15, fl: 0.12, a: P / 2 }), b({ k: 'd', l: 1.3, w: 1, fl: 0.12, a: -P / 2 })], { rl: 2, dc: 8, mv: 0.92, fov: 1.1 });
 c(10, 'Hunter', 'Canon à double charge : rafale de deux balles.', 30, [2],
-  [b({ l: 2.2, w: 0.9, fl: 0.1, dm: 0.9 }), b({ l: 1.9, w: 0.62, d: 0.12, dm: 0.9 })],
+  [b({ l: 1.85, w: 1.05, dm: 0.9 }), b({ l: 2.25, w: 0.65, d: 0.12, dm: 0.9 })],
   { rl: 1.6, sp: 1.5, pn: 1.3, lf: 1.4, fov: 1.3, rc: 70, shk: 0.3 });
 c(11, 'Trapper', 'Pose des pièges à très forte pénétration (clic gauche ou droit).', 30, [2],
   [b({ k: 't', l: 1.45, w: 0.8, sp: 0.75, pn: 1.6, dm: 1.2, tg: 2 })], { rl: 2, rc: 40 });
 c(12, 'Destroyer', 'Un énorme projectile lent, au recul violent.', 30, [3],
-  [b({ l: 1.8, w: 1.35, dm: 4.5, sp: 0.8, pn: 2.5 })], { rl: 3.2, rc: 200, shk: 0.7 });
+  [b({ l: 2.0, w: 1.4, dm: 4.5, sp: 0.8, pn: 2.5 })], { rl: 3.2, rc: 200, shk: 0.7 });
 c(13, 'Gunner', 'Quatre mini-canons : tir très rapide, petites balles.', 30, [3],
   [b({ o: -0.55, l: 1.45, w: 0.36, dm: 0.4, d: 0, sd: 0.04 }), b({ o: 0.55, l: 1.45, w: 0.36, dm: 0.4, d: 0.5, sd: 0.04 }),
    b({ o: -0.2, l: 1.7, w: 0.36, dm: 0.4, d: 0.25, sd: 0.04 }), b({ o: 0.2, l: 1.7, w: 0.36, dm: 0.4, d: 0.75, sd: 0.04 })],
@@ -117,14 +117,14 @@ c(24, 'Battleship', 'Mini-spawners de partisans (vie 4 s) : moitié manuels, moi
   [b({ k: 'd', l: 1.1, w: 0.6, a: P / 2 - 0.3, dk: 3, au: 0, rl: 0.4 }), b({ k: 'd', l: 1.1, w: 0.6, a: P / 2 + 0.3, dk: 3, au: 1, rl: 0.4 }),
    b({ k: 'd', l: 1.1, w: 0.6, a: -P / 2 + 0.3, dk: 3, au: 0, rl: 0.4 }), b({ k: 'd', l: 1.1, w: 0.6, a: -P / 2 - 0.3, dk: 3, au: 1, rl: 0.4 })],
   { dc: 14, mv: 0.9 });
-c(25, 'Ranger', 'Le plus grand champ de vision du jeu.', 45, [8], [b({ l: 3, w: 0.8 })],
+c(25, 'Ranger', 'Le plus grand champ de vision du jeu.', 45, [8], [b({ l: 2.45, w: 0.78 })],
   { rl: 2.2, dm: 2, sp: 2, pn: 2, lf: 1.9, fov: 1.95, rc: 150, shk: 0.6, mv: 0.9 });
 c(26, 'Stalker', 'Invisible si immobile et sans tirer pendant 2 s.', 45, [8], [b({ l: 2.5, w: 0.7 })],
   { rl: 1.9, dm: 1.7, sp: 1.8, pn: 1.6, lf: 1.6, fov: 1.65, rc: 100, shk: 0.4, st: 60 });
-c(27, 'Overlord', 'Quatre spawners : cadence de drones doublée (8 max).', 45, [9], ring(4, { k: 'd', l: 1.3, w: 1, fl: 0.12 }),
+c(27, 'Overlord', 'Quatre spawners : cadence de drones doublée (8 max).', 45, [9], ring(4, { k: 'd', l: 1.5, w: 1.15, fl: 0.12 }),
   { rl: 1, dc: 8, mv: 0.9, fov: 1.15 });
 c(28, 'Necromancer', 'Infecte les carrés au contact : armée de 22 à 36 carrés.', 45, [9],
-  [b({ k: 'n', l: 1, w: 1.15, a: P / 2 }), b({ k: 'n', l: 1, w: 1.15, a: -P / 2 })], { nec: 1, dc: 22, dcs: 2, mv: 0.95 });
+  [b({ k: 'n', l: 1, w: 1.15, a: P / 2 }), b({ k: 'n', l: 1, w: 1.15, a: -P / 2 })], { nec: 1, dc: 22, dcs: 2, mv: 0.95, body: 4 });
 c(29, 'Manager', "Un seul spawner (rapide), invisible à l'arrêt.", 45, [9],
   [b({ k: 'd', l: 1.3, w: 1, fl: 0.12, a: P })], { rl: 1.1, dc: 8, st: 60, fov: 1.1 });
 c(30, 'Overtrapper', 'Lanceur de pièges + 4 drones (2 manuels, 2 auto).', 45, [9, 11],
@@ -133,9 +133,9 @@ c(30, 'Overtrapper', 'Lanceur de pièges + 4 drones (2 manuels, 2 auto).', 45, [
    b({ k: 'd', l: 1.2, w: 0.9, a: P - 0.5, au: 1 }), b({ k: 'd', l: 1.2, w: 0.9, a: P + 0.5, au: 1 })],
   { rl: 1, dc: 4, rc: 40 });
 c(31, 'Factory', "Fabrique jusqu'à 6 mini-tanks qui suivent le curseur.", 45, [9],
-  [b({ k: 'd', l: 1.45, w: 1.3, fl: 0.1, dk: 2, sh: 'flare' })], { rl: 4, dc: 6, mv: 0.9 });
+  [b({ k: 'd', l: 1.45, w: 1.3, fl: 0.1, dk: 2, sh: 'flare' })], { rl: 4, dc: 6, mv: 0.9,body: 4 });
 c(32, 'Predator', 'Trois canons empilés. Clic droit : zoom vers le curseur.', 45, [10],
-  [b({ l: 2.3, w: 0.95, fl: 0.1, dm: 0.85 }), b({ l: 2, w: 0.75, d: 0.1, dm: 0.85 }), b({ l: 1.7, w: 0.55, d: 0.2, dm: 0.85 })],
+  [b({ l: 1.66, w: 1.4, dm: 0.85 }), b({ l: 1.9, w: 1.05, d: 0.1, dm: 0.85 }), b({ l: 2.25, w: 0.7, d: 0.2, dm: 0.85 })],
   { rl: 1.8, sp: 1.6, pn: 1.4, lf: 1.4, fov: 1.4, rc: 80, shk: 0.4, zm: 1 });
 c(33, 'Streamliner', 'Cinq canons courts en cascade : quasi-laser de petites balles.', 45, [10, 13],
   [0, 1, 2, 3, 4].map((i) => b({ l: 1.35 + 0.14 * i, w: 0.42, vw: 0.8 - 0.1 * i, dm: 0.32, d: i * 0.2, sd: 0.03 })),
@@ -147,14 +147,14 @@ c(35, 'Gunner Trapper', 'Deux mini-canons devant, lanceur de pièges derrière.'
   [b({ o: -0.4, l: 1.65, w: 0.38, dm: 0.4, pn: 2, rl: 1.6 }), b({ o: 0.4, l: 1.65, w: 0.38, dm: 0.4, pn: 2, rl: 1.6, d: 0.5 }),
    b({ k: 't', l: 1.4, w: 0.9, a: P, sp: 0.75, dm: 1, tg: 2, rl: 1.4 })], { rc: 12 });
 c(36, 'Mega Trapper', 'Lanceur géant : méga-pièges très résistants.', 45, [11],
-  [b({ k: 't', l: 1.5, w: 1.35, sz: 1.5, sp: 0.75, dm: 2, pn: 2, tg: 2 })], { rl: 2.4, lf: 0.7, rc: 60 });
+  [b({ k: 't', l: 1.9, w: 1.35, sz: 1.5, sp: 0.75, dm: 2, pn: 2, tg: 2 })], { rl: 2.4, lf: 0.7, rc: 60 });
 c(37, 'Auto Trapper', 'Trapper + tourelle automatique au centre.', 45, [11],
   [b({ k: 't', l: 1.45, w: 0.8, sp: 0.75, pn: 1.6, dm: 1.2, tg: 2 }), auto()], { rl: 2, rc: 40 });
 c(38, 'Hybrid', 'Canon Destroyer + spawner arrière (2 drones auto).', 45, [12],
-  [b({ l: 1.8, w: 1.35, dm: 4.5, sp: 0.8, pn: 2.5, rl: 1 }), b({ k: 'd', l: 1.2, w: 0.9, a: P, au: 1, rl: 1 })],
+  [b({ l: 2.0, w: 1.35, dm: 4.5, sp: 0.8, pn: 2.5, rl: 1 }), b({ k: 'd', l: 1.2, w: 0.9, a: P, au: 1, rl: 1 })],
   { rl: 3.2, rc: 170, dc: 2, shk: 0.6 });
 c(39, 'Annihilator', 'Projectile encore plus gros et plus puissant.', 45, [12],
-  [b({ l: 1.7, w: 1.75, dm: 5.5, sp: 0.8, pn: 3 })], { rl: 3.2, rc: 260, shk: 0.9 });
+  [b({ l: 2.0, w: 1.95, dm: 5.5, sp: 0.8, pn: 3 })], { rl: 3.2, rc: 260, shk: 0.9 });
 c(40, 'Skimmer', 'Missile accélérant + deux petits canons latéraux.', 45, [12],
   [b({ k: 'm', l: 1.9, w: 1.25, fl: 0.22, dm: 2.4, pn: 2 }), b({ l: 1.2, w: 0.34, a: P / 2, dm: 0.3, rl: 1.2, rc: 0.4 }),
    b({ l: 1.2, w: 0.34, a: -P / 2, dm: 0.3, rl: 1.2, rc: 0.4, d: 0.5 })], { rl: 3, rc: 120, shk: 0.5 });

@@ -12,7 +12,7 @@ export const BLUE: Pal = { fill: '#00b2e1', stroke: '#0085a8' };
 export const RED: Pal = { fill: '#f14e54', stroke: '#b43a3f' };
 const TEAM: Record<number, Pal> = { 1: BLUE, 2: RED };
 const GREY: Pal = { fill: '#999999', stroke: '#727272' };
-const DARK: Pal = { fill: '#5d5d5d', stroke: '#3f3f3f' };
+const DARK: Pal = { fill: '#555555', stroke: '#333333' };
 const SHAPE_STYLE: Record<number, { sides: number; k: number; fill: string; stroke: string }> = {
   2: { sides: 4, k: 1.2, fill: '#ffe869', stroke: '#bfae4e' },
   3: { sides: 3, k: 1.1, fill: '#fc7677', stroke: '#bd5758' },
@@ -42,20 +42,18 @@ function polyStar(c: Ctx, n: number, outer: number, inner: number, rot: number, 
 function paintBarrel(c: Ctx, r: number, b: Barrel): void {
   c.save();
   c.rotate(b.a);
-  const L = (b.vl ?? b.l) * r, hw = ((b.vw ?? b.w) * r) / 2, o = b.o * r;
-  const sh = b.sh ?? (b.k === 't' ? 'trap' : b.k === 'd' ? 'spawn' : b.fl > 0 ? 'flare' : 'rect');
+  const hw = (b.w * r) / 2, L = b.l * r, off = b.o * r;
   c.fillStyle = GREY.fill; c.strokeStyle = GREY.stroke;
   c.beginPath();
-  if (sh === 'trap') {            // tige fine + bloc qui s'évase vers la sortie
-    const s = L * 0.55, hw2 = hw * 1.5;
-    c.moveTo(0, o - hw); c.lineTo(s, o - hw); c.lineTo(L, o - hw2);
-    c.lineTo(L, o + hw2); c.lineTo(s, o + hw); c.lineTo(0, o + hw);
-  } else if (sh === 'spawn') {    // trapèze : étroit côté corps, large à la sortie des drones
-    c.moveTo(0, o - hw * 0.7); c.lineTo(L, o - hw * 1.2);
-    c.lineTo(L, o + hw * 1.2); c.lineTo(0, o + hw * 0.7);
-  } else {                        // rect (fl = 0) ou flare (Machine Gun, Skimmer...)
-    const hw2 = sh === 'flare' ? hw + b.fl * r : hw;
-    c.moveTo(0, o - hw); c.lineTo(L, o - hw2); c.lineTo(L, o + hw2); c.lineTo(0, o + hw);
+  if (b.k === 't') {                       // piégeur : col fin puis tête en entonnoir
+    const s = L * 0.55, nk = hw * 0.6, hd = hw * 1.15;
+    c.moveTo(0, off - nk); c.lineTo(s, off - nk); c.lineTo(L, off - hd);
+    c.lineTo(L, off + hd); c.lineTo(s, off + nk); c.lineTo(0, off + nk);
+  } else if (b.k === 'm' || b.k === 'f') { // missiles : large à la base, affiné vers le bout
+    c.moveTo(0, off - hw * 1.1); c.lineTo(L, off - hw * 0.65); c.lineTo(L, off + hw * 0.65); c.lineTo(0, off + hw * 1.1);
+  } else {                                 // canon droit ou évasé (fl)
+    const t = hw + b.fl * r;
+    c.moveTo(0, off - hw); c.lineTo(L, off - t); c.lineTo(L, off + t); c.lineTo(0, off + hw);
   }
   c.closePath(); c.fill(); c.stroke();
   c.restore();
@@ -104,17 +102,24 @@ export function paintTank(c: Ctx, x: number, y: number, r: number, a: number, cl
   c.rotate(a);
   for (const b of cls.bar) if (b.k !== 'a') paintBarrel(c, r, b);
   c.restore();
-  const t = o.t ?? 0;
-  if (cls.body === 1) polyStar(c, 6, r * 1.3, r * 1.3, t * 0.0015, DARK);
-  else if (cls.body === 2) polyStar(c, 12, r * 1.55, r * 1.1, t * 0.0025, DARK);
-  else if (cls.body === 3) {
-    polyStar(c, 6, r * 1.32, r * 1.32, t * 0.0012, DARK);
-    polyStar(c, 6, r * 1.14, r * 1.14, -t * 0.0006, { fill: '#6f6f6f', stroke: '#3f3f3f' });
+    const t = o.t ?? 0;
+  if (cls.body === 1) polyStar(c, 6, r * 1.14, r * 1.14, t * 0.0015, DARK);         // Smasher : hexagone à peine plus grand que le corps
+  else if (cls.body === 2) polyStar(c, 12, r * 1.5, r * 1.06, t * 0.0025, DARK);    // Spike : 12 pointes
+  else if (cls.body === 3) polyStar(c, 14, r * 1.2, r * 1.07, t * 0.0012, DARK);    // Landmine : couronne dentée
+  if (cls.body === 4) {                                                             // Factory / Necromancer : corps carré
+    c.save(); c.rotate(a);
+    c.beginPath(); c.rect(-r, -r, 2 * r, 2 * r);
+    c.fillStyle = pal.fill; c.strokeStyle = pal.stroke; c.fill(); c.stroke();
+    if (o.flash) { c.fillStyle = 'rgba(255,255,255,0.55)'; c.fill(); }
+    c.restore();
+  } else {
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2);
+    c.fillStyle = pal.fill; c.strokeStyle = pal.stroke; c.fill(); c.stroke();
+    if (o.flash) { c.fillStyle = 'rgba(255,255,255,0.55)'; c.fill(); }
   }
-  c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2);
-  c.fillStyle = pal.fill; c.strokeStyle = pal.stroke; c.fill(); c.stroke();
-  if (o.flash) { c.fillStyle = 'rgba(255,255,255,0.55)'; c.fill(); }
-  cls.bar.forEach((b, i) => { if (b.k === 'a') paintAuto(c, r, b, o.ta?.[i] ?? 0, o.sa ?? 0); });
+  cls.bar.forEach((b, i) => {
+    if (b.k === 'a') paintAuto(c, r, b, o.ta?.[i] ?? (b.an + (b.ro ? (o.sa ?? 0) : 0)), o.sa ?? 0);   // par défaut : vers l'extérieur
+  });
   c.restore();
 }
 
@@ -214,7 +219,7 @@ function drawTank(c: Ctx, t: RenderEnt, now: number): void {
     c.fillStyle = 'rgba(120,230,255,0.16)'; c.fill();
     c.lineWidth = 4; c.strokeStyle = 'rgba(120,230,255,0.85)'; c.stroke();
   }
-  const name = G.names.get(t.i)?.n, k = cls.body ? 1.5 : 1;
+  const name = G.names.get(t.i)?.n, k = cls.body === 4 ? 1.3 : cls.body ? 1.5 : 1;
   if (name) {
     c.font = `bold 18px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'bottom';
     c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,0.55)'; c.strokeText(name, t.x, t.y - t.r * k - 10);
